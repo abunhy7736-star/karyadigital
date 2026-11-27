@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI MathSolver SMKN 6 Takalar — Nurwahyuni, S.Pd.</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- KaTeX untuk Rendering Notasi Matematika (Penyempurnaan LK-4) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Chart.js untuk Grafik Analitik Ketuntasan Kelas (Penyempurnaan LK-4) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#1F4E79',
+              dark: '#153654',
+              light: '#2B6CB0',
+              50: '#F0F6FC',
+              100: '#D9E8F5'
+            },
+            gold: {
+              DEFAULT: '#F59E0B',
+              light: '#FEF3C7',
+              dark: '#B45309'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Keterbacaan tinggi sesuai prinsip desain LK-2 (minimal 16px) */
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F7FA;
+      color: #1E293B;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E2E8F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1F4E79;
+      border-radius: 9999px;
+    }
+    /* Animasi transisi halaman */
+    .page-section {
+      display: none;
+      animation: fadeIn 0.28s ease-out;
+    }
+    .page-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Styling KaTeX agar nyaman di layar HP */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.4rem 0;
+    }
+    /* Accordion FAQ smooth transition */
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+
+  <!-- TOAST / MESSAGE BOX (Pengganti alert() sesuai standar) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- HEADER IDENTITAS KARYA -->
+  <header class="bg-navy text-white shadow-lg sticky top-0 z-40 border-b-4 border-gold">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <!-- Brand & Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('beranda')">
+        <div class="w-11 h-11 rounded-xl bg-white text-navy flex items-center justify-center font-extrabold text-xl shadow-md shrink-0">
+          <i class="fa-solid fa-square-root-variable text-navy"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-extrabold text-lg sm:text-xl tracking-tight leading-tight">
+              AI MathSolver <span class="text-amber-300">SMKN 6 Takalar</span>
+            </h1>
+            <span class="text-[11px] font-semibold uppercase tracking-wider bg-blue-800/80 text-blue-100 px-2 py-0.5 rounded-full border border-blue-400/30">
+              v1.0 Final
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-blue-100 leading-snug">
+            Oleh <strong>Nurwahyuni, S.Pd.</strong> &bull; Program 10.000 Karya Digital Guru 2026 - Disdik Sulsel
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigasi Desktop -->
+      <nav class="hidden lg:flex items-center gap-1.5" aria-label="Navigasi Utama">
+        <button onclick="navigateTo('beranda')" data-nav="beranda" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 bg-white text-navy shadow-sm">
+          <i class="fa-solid fa-house"></i> Beranda
+        </button>
+        <button onclick="navigateTo('tanya-ai')" data-nav="tanya-ai" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 text-blue-100 hover:bg-navy-light">
+          <i class="fa-solid fa-robot"></i> Tanya AI
+        </button>
+        <button onclick="navigateTo('lab-koding')" data-nav="lab-koding" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 text-blue-100 hover:bg-navy-light">
+          <i class="fa-solid fa-code"></i> Lab Koding
+        </button>
+        <button onclick="navigateTo('kuis')" data-nav="kuis" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 text-blue-100 hover:bg-navy-light">
+          <i class="fa-solid fa-pen-to-square"></i> Kuis
+        </button>
+        <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 text-blue-100 hover:bg-navy-light">
+          <i class="fa-solid fa-chart-column"></i> Dashboard & FAQ
+        </button>
+      </nav>
+    </div>
+
+    <!-- Navigasi Mobile & Tablet (Scrollable Horizontal Touch-Friendly Bar) -->
+    <div class="lg:hidden bg-navy-dark/95 border-t border-blue-800/60 px-2 py-2 overflow-x-auto">
+      <div class="flex items-center justify-between sm:justify-center gap-1.5 min-w-max mx-auto">
+        <button onclick="navigateTo('beranda')" data-nav="beranda" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 bg-white text-navy">
+          <i class="fa-solid fa-house"></i> Beranda
+        </button>
+        <button onclick="navigateTo('tanya-ai')" data-nav="tanya-ai" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 text-blue-100 hover:bg-navy-light">
+          <i class="fa-solid fa-robot"></i> Tanya AI
+        </button>
+        <button onclick="navigateTo('lab-koding')" data-nav="lab-koding" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 text-blue-100 hover:bg-navy-light">
+          <i class="fa-solid fa-code"></i> Lab Koding
+        </button>
+        <button onclick="navigateTo('kuis')" data-nav="kuis" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 text-blue-100 hover:bg-navy-light">
+          <i class="fa-solid fa-pen-to-square"></i> Kuis
+        </button>
+        <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 text-blue-100 hover:bg-navy-light">
+          <i class="fa-solid fa-chart-column"></i> Dashboard
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- =========================================================
+         HALAMAN 1: BERANDA (HOME) & MENU UTAMA
+    ========================================================== -->
+    <section id="page-beranda" class="page-section active space-y-8">
+      <!-- Hero Card -->
+      <div class="bg-gradient-to-br from-navy via-navy-light to-blue-800 rounded-2xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+        <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-white/5 rounded-full pointer-events-none"></div>
+        <div class="absolute right-8 top-6 text-white/10 text-7xl sm:text-8xl pointer-events-none">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+        
+        <div class="relative z-10 max-w-3xl space-y-4">
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-amber-200">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>Matematika Fase E & F (Kelas X & XI) &bull; SMKN 6 Takalar</span>
+          </div>
+          
+          <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight">
+            Asisten Belajar Matematika Berbasis <span class="text-amber-300">AI & Koding Interaktif</span>
+          </h2>
+          
+          <p class="text-blue-100 text-base sm:text-lg leading-relaxed">
+            Selamat datang di <strong>AI MathSolver SMKN 6 Takalar</strong>. Platform belajar mandiri yang menggabungkan kecerdasan artifisial dengan logika pemrograman Python untuk membantu siswa SMK memahami konsep matematika kejuruan secara langkah demi langkah (<em>scaffolding</em>).
+          </p>
+
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <button onclick="scrollToMenu()" class="bg-gold hover:bg-amber-400 text-slate-900 font-bold px-6 py-3.5 rounded-xl shadow-lg transition transform active:scale-95 flex items-center gap-2 text-base">
+              <i class="fa-solid fa-rocket"></i> Mulai Belajar Sekarang
+            </button>
+            <button onclick="navigateTo('tanya-ai')" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-semibold px-5 py-3.5 rounded-xl transition flex items-center gap-2 text-base">
+              <i class="fa-solid fa-comments"></i> Langsung Tanya AI
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profil Pengembang & Informasi Program -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-navy-50 border border-navy-100 text-navy flex items-center justify-center text-2xl font-bold shrink-0">
+            <i class="fa-solid fa-chalkboard-user"></i>
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-navy-light">Identitas Pengembang Karya</span>
+            <h3 class="text-lg font-bold text-slate-900">NURWAHYUNI, S.Pd.</h3>
+            <p class="text-sm text-slate-600">Guru Matematika SMKN 6 Takalar &bull; Kategori: Koding dan Kecerdasan Artifisial (AI)</p>
+          </div>
+        </div>
+        <div class="bg-navy-50 px-4 py-3 rounded-xl border border-navy-100 text-sm text-navy w-full md:w-auto">
+          <p class="font-semibold"><i class="fa-solid fa-award text-gold mr-1.5"></i>Program 10.000 Karya Digital Guru 2026</p>
+          <p class="text-xs text-slate-600 mt-0.5">Dinas Pendidikan Provinsi Sulawesi Selatan</p>
+        </div>
+      </div>
+
+      <!-- Menu Utama (4 Pilar Fitur Wajib LK-2) -->
+      <div id="menu-utama-grid" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-bold text-slate-900">Menu Utama Pembelajaran</h3>
+            <p class="text-sm sm:text-base text-slate-600">Pilih fitur interaktif di bawah ini sesuai kebutuhan belajarmu:</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Card Fitur 1 -->
+          <div onclick="navigateTo('tanya-ai')" class="group bg-white rounded-2xl p-6 shadow-sm hover:shadow-md border-2 border-slate-200 hover:border-navy transition cursor-pointer flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-xl bg-blue-100 text-navy flex items-center justify-center text-xl group-hover:bg-navy group-hover:text-white transition">
+                  <i class="fa-solid fa-robot"></i>
+                </div>
+                <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">Tutor AI 24/7</span>
+              </div>
+              <h4 class="text-xl font-bold text-slate-900 group-hover:text-navy transition">1. Asisten AI Tanya Jawab Rumus</h4>
+              <p class="text-slate-600 text-base leading-relaxed">
+                Tanyakan soal cerita matematika SMK (Aljabar, SPLDV, Statistika, Geometri) dan dapatkan penjelasan bertahap (<em>scaffolding</em>) dengan tampilan simbol rumus yang rapi.
+              </p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-slate-100 flex items-center text-navy font-bold text-sm">
+              <span>Buka Asisten AI</span>
+              <i class="fa-solid fa-arrow-right ml-2 group-hover:translate-x-1 transition"></i>
+            </div>
+          </div>
+
+          <!-- Card Fitur 2 -->
+          <div onclick="navigateTo('lab-koding')" class="group bg-white rounded-2xl p-6 shadow-sm hover:shadow-md border-2 border-slate-200 hover:border-navy transition cursor-pointer flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl group-hover:bg-amber-500 group-hover:text-white transition">
+                  <i class="fa-solid fa-terminal"></i>
+                </div>
+                <span class="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">Simulasi Python</span>
+              </div>
+              <h4 class="text-xl font-bold text-slate-900 group-hover:text-navy transition">2. Lab Koding Matematika</h4>
+              <p class="text-slate-600 text-base leading-relaxed">
+                Eksplorasi 4 modul simulasi kode Python untuk rumus kejuruan (Volume Silinder TKRO, SPLDV, Statistika TKJ, dan Daya Listrik TITL) secara interaktif dan instan.
+              </p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-slate-100 flex items-center text-navy font-bold text-sm">
+              <span>Masuk ke Lab Koding</span>
+              <i class="fa-solid fa-arrow-right ml-2 group-hover:translate-x-1 transition"></i>
+            </div>
+          </div>
+
+          <!-- Card Fitur 3 -->
+          <div onclick="navigateTo('kuis')" class="group bg-white rounded-2xl p-6 shadow-sm hover:shadow-md border-2 border-slate-200 hover:border-navy transition cursor-pointer flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-xl group-hover:bg-purple-700 group-hover:text-white transition">
+                  <i class="fa-solid fa-clipboard-check"></i>
+                </div>
+                <span class="text-xs font-bold bg-purple-100 text-purple-800 px-3 py-1 rounded-full">10 Soal Kejuruan</span>
+              </div>
+              <h4 class="text-xl font-bold text-slate-900 group-hover:text-navy transition">3. Kuis Evaluasi & Umpan Balik</h4>
+              <p class="text-slate-600 text-base leading-relaxed">
+                Uji pemahamanmu melalui 10 soal matematika terapan SMK. Skor langsung dihitung otomatis lengkap dengan pembahasan soal dan tersimpan ke rekap guru.
+              </p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-slate-100 flex items-center text-navy font-bold text-sm">
+              <span>Kerjakan Kuis Evaluasi</span>
+              <i class="fa-solid fa-arrow-right ml-2 group-hover:translate-x-1 transition"></i>
+            </div>
+          </div>
+
+          <!-- Card Fitur 4 -->
+          <div onclick="navigateTo('dashboard')" class="group bg-white rounded-2xl p-6 shadow-sm hover:shadow-md border-2 border-slate-200 hover:border-navy transition cursor-pointer flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center text-xl group-hover:bg-teal-700 group-hover:text-white transition">
+                  <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <span class="text-xs font-bold bg-teal-100 text-teal-800 px-3 py-1 rounded-full">Analitik & FAQ</span>
+              </div>
+              <h4 class="text-xl font-bold text-slate-900 group-hover:text-navy transition">4. Dashboard Guru & Panduan FAQ</h4>
+              <p class="text-slate-600 text-base leading-relaxed">
+                Pantau grafik analitik ketuntasan kelas secara otomatis, lihat tabel rekap nilai siswa SMKN 6 Takalar, dan buka panduan interaktif penggunaan aplikasi.
+              </p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-slate-100 flex items-center text-navy font-bold text-sm">
+              <span>Buka Dashboard & Panduan</span>
+              <i class="fa-solid fa-arrow-right ml-2 group-hover:translate-x-1 transition"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         HALAMAN 2: ASISTEN AI TANYA JAWAB RUMUS (SCAFFOLDING)
+    ========================================================== -->
+    <section id="page-tanya-ai" class="page-section space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-navy-light">Fitur Utama 1 &bull; Scaffolding Tutor</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-robot text-navy"></i> Asisten AI Tanya Jawab Rumus
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-1">
+            Ketik soal matematika SMK atau pilih contoh soal cepat. AI akan menjelaskan langkah demi langkah dengan notasi matematika rapi.
+          </p>
+        </div>
+        <button onclick="navigateTo('beranda')" class="self-start sm:self-center px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm flex items-center gap-2 transition">
+          <i class="fa-solid fa-arrow-left"></i> Menu Utama
+        </button>
+      </div>
+
+      <!-- Quick Prompts Konteks Jurusan SMK -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span class="text-sm font-bold text-slate-800"><i class="fa-solid fa-bolt text-gold mr-1.5"></i>Contoh Soal Cepat Kejuruan (Klik untuk Langsung Uji):</span>
+          <button onclick="clearChat()" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition">
+            <i class="fa-solid fa-trash-can mr-1"></i> Bersihkan Chat
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <button onclick="useQuickPrompt('Harga 2 buah kunci pas dan 3 obeng di bengkel TKRO adalah Rp85.000, sedangkan harga 3 kunci pas dan 2 obeng adalah Rp90.000. Tentukan harga 1 kunci pas dan 1 obeng menggunakan SPLDV!')" class="text-left p-3 rounded-xl border border-blue-200 bg-navy-50/70 hover:bg-navy hover:text-white transition text-sm group">
+            <span class="font-bold text-xs uppercase tracking-wide text-navy group-hover:text-amber-300 block mb-1">Konteks TKRO &bull; SPLDV</span>
+            <span class="line-clamp-2">Menghitung harga peralatan bengkel (2 kunci pas + 3 obeng) dengan SPLDV.</span>
+          </button>
+          <button onclick="useQuickPrompt('Sebuah silinder blok mesin motor memiliki jari-jari r = 3,5 cm dan tinggi langkah piston t = 6 cm. Hitung volume langkah silinder tersebut menggunakan rumus volume tabung!')" class="text-left p-3 rounded-xl border border-blue-200 bg-navy-50/70 hover:bg-navy hover:text-white transition text-sm group">
+            <span class="font-bold text-xs uppercase tracking-wide text-navy group-hover:text-amber-300 block mb-1">Konteks TKRO &bull; Geometri</span>
+            <span class="line-clamp-2">Menghitung kapasitas volume silinder mesin motor (r = 3,5 cm, t = 6 cm).</span>
+          </button>
+          <button onclick="useQuickPrompt('Data kecepatan unduh jaringan WiFi lab TKJ (dalam Mbps) selama 5 hari adalah: 45, 50, 40, 60, 55. Hitunglah nilai rata-rata (mean) dan median dari data tersebut!')" class="text-left p-3 rounded-xl border border-blue-200 bg-navy-50/70 hover:bg-navy hover:text-white transition text-sm group">
+            <span class="font-bold text-xs uppercase tracking-wide text-navy group-hover:text-amber-300 block mb-1">Konteks TKJ &bull; Statistika</span>
+            <span class="line-clamp-2">Analisis rata-rata (mean) & median kecepatan jaringan WiFi Lab TKJ.</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Area Chat AI -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+        <div id="ai-chat-history" class="p-4 sm:p-6 space-y-4 max-h-[480px] overflow-y-auto bg-slate-50/60">
+          <!-- Pesan Pembuka AI -->
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-navy text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 shadow-sm max-w-3xl text-base leading-relaxed space-y-2">
+              <p class="font-bold text-navy text-sm">Asisten AI MathSolver SMKN 6 Takalar</p>
+              <p>Halo! Saya siap membantu kamu memahami soal matematika kelas X dan XI secara <strong>langkah demi langkah</strong>.</p>
+              <p class="text-sm text-slate-600">Contoh penulisan rumus rapi yang didukung: $x^2 + 5x + 6 = 0$, $\sqrt{144} = 12$, atau $\frac{a}{b}$. Silakan ketik soalmu di bawah!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Input Soal -->
+        <form onsubmit="handleAskAI(event)" class="p-4 bg-white border-t border-slate-200 flex flex-col sm:flex-row gap-3">
+          <textarea id="ai-prompt-input" rows="2" required placeholder="Ketik soal matematika atau rumus yang ingin ditanyakan di sini..." class="flex-grow rounded-xl border-2 border-slate-300 focus:border-navy focus:outline-none p-3 text-base resize-none"></textarea>
+          <button type="submit" id="ai-submit-btn" class="bg-navy hover:bg-navy-light text-white font-bold px-6 py-3.5 rounded-xl shadow transition flex items-center justify-center gap-2 shrink-0 text-base">
+            <span>Kirim Soal</span>
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Navigasi Bawah -->
+      <div class="flex justify-between items-center pt-2">
+        <button onclick="navigateTo('beranda')" class="text-slate-600 hover:text-navy font-semibold text-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-house"></i> Kembali ke Beranda
+        </button>
+        <button onclick="navigateTo('lab-koding')" class="bg-navy-50 hover:bg-navy-100 text-navy font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition">
+          <span>Lanjut ke Lab Koding</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         HALAMAN 3: LAB KODING MATEMATIKA (SIMULASI INTERAKTIF)
+         Penyempurnaan LK-4: Tombol Run di atas/samping input variabel
+    ========================================================== -->
+    <section id="page-lab-koding" class="page-section space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Fitur Utama 2 &bull; Praktik Logika Python</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-code text-navy"></i> Lab Koding Matematika Kejuruan
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-1">
+            Ubah angka pada variabel input, klik tombol <strong>Jalankan Kode (Run)</strong>, dan amati bagaimana kode Python menghitung rumus kejuruan secara instan.
+          </p>
+        </div>
+        <button onclick="navigateTo('beranda')" class="self-start sm:self-center px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm flex items-center gap-2 transition">
+          <i class="fa-solid fa-arrow-left"></i> Menu Utama
+        </button>
+      </div>
+
+      <!-- Tab Pemilih 4 Modul Simulasi -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <button onclick="selectLabModule(0)" id="lab-tab-0" class="lab-tab p-3.5 rounded-xl border-2 border-navy bg-navy text-white font-bold text-sm text-left shadow-sm transition">
+          <span class="block text-xs opacity-80">Modul 1 &bull; TKRO</span>
+          Volume Silinder Mesin
+        </button>
+        <button onclick="selectLabModule(1)" id="lab-tab-1" class="lab-tab p-3.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-navy font-bold text-sm text-left transition">
+          <span class="block text-xs text-slate-500">Modul 2 &bull; Aljabar</span>
+          Penghitung SPLDV
+        </button>
+        <button onclick="selectLabModule(2)" id="lab-tab-2" class="lab-tab p-3.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-navy font-bold text-sm text-left transition">
+          <span class="block text-xs text-slate-500">Modul 3 &bull; TKJ</span>
+          Statistika Data Jaringan
+        </button>
+        <button onclick="selectLabModule(3)" id="lab-tab-3" class="lab-tab p-3.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-navy font-bold text-sm text-left transition">
+          <span class="block text-xs text-slate-500">Modul 4 &bull; TITL</span>
+          Daya & Hambatan Listrik
+        </button>
+      </div>
+
+      <!-- Workspace Lab Koding (Mobile-First: Tombol Run ditempatkan strategis di bagian atas panel kontrol) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Panel Input Variabel & Tombol Run (Atas/Kiri agar mudah dijangkau jempol di HP) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 id="lab-module-title" class="font-bold text-lg text-slate-900">Volume Silinder & Blok Mesin</h3>
+              <p id="lab-module-subtitle" class="text-xs text-slate-500">Konteks Teknik Kendaraan Ringan Otomotif (TKRO)</p>
+            </div>
+            <!-- TOMBOL RUN UTAMA (Penyempurnaan LK-4: Mudah dijangkau tanpa scroll) -->
+            <button onclick="runLabCode()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold px-4 py-3 rounded-xl shadow-md transition flex items-center gap-2 shrink-0 text-sm sm:text-base">
+              <i class="fa-solid fa-play"></i>
+              <span>Jalankan Kode (Run)</span>
+            </button>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs sm:text-sm text-amber-900">
+            <i class="fa-solid fa-lightbulb text-amber-600 mr-1"></i>
+            <strong>Petunjuk:</strong> Ubah nilai variabel di bawah ini, lalu tekan tombol hijau <strong>Jalankan Kode (Run)</strong>.
+          </div>
+
+          <!-- Form Input Variabel Dinamis -->
+          <div id="lab-inputs-container" class="space-y-3"></div>
+
+          <!-- Output Console Eksekusi -->
+          <div class="pt-2">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+              <span><i class="fa-solid fa-terminal text-emerald-600 mr-1"></i> Hasil Eksekusi (Output)</span>
+              <span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Ready</span>
+            </div>
+            <div id="lab-output-console" class="bg-slate-900 text-emerald-300 font-mono text-sm p-4 rounded-xl leading-relaxed whitespace-pre-wrap border border-slate-700 shadow-inner"></div>
+          </div>
+        </div>
+
+        <!-- Panel Tampilan Kode Python Ber-Komentar Panduan -->
+        <div class="lg:col-span-7 bg-slate-900 rounded-2xl p-5 shadow-md border border-slate-800 text-slate-100 flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <span id="lab-filename" class="ml-2 font-mono text-xs sm:text-sm text-slate-300 font-semibold">volume_silinder_tkro.py</span>
+            </div>
+            <button onclick="copyPythonCode()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> Salin Kode
+            </button>
+          </div>
+
+          <pre id="lab-code-display" class="font-mono text-sm sm:text-base leading-relaxed overflow-x-auto text-blue-100 py-1"></pre>
+
+          <div class="bg-slate-800/80 rounded-xl p-3.5 text-xs sm:text-sm text-slate-300 border border-slate-700">
+            <p class="font-bold text-amber-300 mb-1"><i class="fa-solid fa-circle-info mr-1"></i> Konsep Matematika & Logika Koding:</p>
+            <p id="lab-concept-note" class="leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigasi Bawah -->
+      <div class="flex justify-between items-center pt-2">
+        <button onclick="navigateTo('tanya-ai')" class="text-slate-600 hover:text-navy font-semibold text-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-left"></i> Kembali ke Tanya AI
+        </button>
+        <button onclick="navigateTo('kuis')" class="bg-navy-50 hover:bg-navy-100 text-navy font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition">
+          <span>Lanjut ke Kuis Evaluasi</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         HALAMAN 4: KUIS EVALUASI INTERAKTIF & UMPAN BALIK OTOMATIS
+    ========================================================== -->
+    <section id="page-kuis" class="page-section space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Fitur Utama 3 &bull; Asesmen Otomatis</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square text-navy"></i> Kuis Evaluasi Matematika Kejuruan
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-1">
+            Isi identitasmu, jawab 10 soal matematika Fase E & F, dan lihat skor otomatis beserta pembahasan lengkapnya.
+          </p>
+        </div>
+        <button onclick="navigateTo('beranda')" class="self-start sm:self-center px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm flex items-center gap-2 transition">
+          <i class="fa-solid fa-arrow-left"></i> Menu Utama
+        </button>
+      </div>
+
+      <!-- Form Identitas Peserta Didik -->
+      <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <h3 class="font-bold text-lg text-slate-900 border-b border-slate-100 pb-2">
+          <i class="fa-solid fa-id-card text-navy mr-2"></i>Identitas Peserta Didik
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="quiz-student-name" class="block text-sm font-bold text-slate-700 mb-1.5">Nama Lengkap Siswa <span class="text-rose-600">*</span></label>
+            <input type="text" id="quiz-student-name" placeholder="Contoh: Andi Muhammad Fahri" class="w-full rounded-xl border-2 border-slate-300 focus:border-navy focus:outline-none p-3 text-base">
+          </div>
+          <div>
+            <label for="quiz-student-class" class="block text-sm font-bold text-slate-700 mb-1.5">Kelas & Kompetensi Keahlian <span class="text-rose-600">*</span></label>
+            <select id="quiz-student-class" class="w-full rounded-xl border-2 border-slate-300 focus:border-navy focus:outline-none p-3 text-base bg-white">
+              <option value="X TKJ">X TKJ (Teknik Komputer & Jaringan)</option>
+              <option value="XI TKJ">XI TKJ (Teknik Komputer & Jaringan)</option>
+              <option value="X TKRO">X TKRO (Teknik Kendaraan Ringan Otomotif)</option>
+              <option value="XI TKRO">XI TKRO (Teknik Kendaraan Ringan Otomotif)</option>
+              <option value="X TITL">X TITL (Teknik Instalasi Tenaga Listrik)</option>
+              <option value="XI TITL">XI TITL (Teknik Instalasi Tenaga Listrik)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hasil Skor Kuis (Muncul setelah submit) -->
+      <div id="quiz-result-banner" class="hidden bg-gradient-to-r from-navy to-blue-800 text-white rounded-2xl p-6 shadow-lg space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Hasil Evaluasi Otomatis</span>
+            <h3 id="quiz-result-title" class="text-2xl font-extrabold">Selamat, Skor Kamu: 90 / 100</h3>
+            <p id="quiz-result-desc" class="text-blue-100 text-sm sm:text-base">Nilai kamu telah tersimpan otomatis ke Dashboard Rekap Nilai Guru!</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="navigateTo('dashboard')" class="bg-gold hover:bg-amber-400 text-slate-900 font-bold px-4 py-3 rounded-xl shadow text-sm flex items-center gap-2 transition">
+              <i class="fa-solid fa-chart-column"></i> Lihat di Dashboard Guru
+            </button>
+            <button onclick="resetQuiz()" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-semibold px-4 py-3 rounded-xl text-sm flex items-center gap-2 transition">
+              <i class="fa-solid fa-rotate-right"></i> Ulangi Kuis
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daftar 10 Soal Pilihan Ganda -->
+      <div id="quiz-questions-container" class="space-y-4"></div>
+
+      <!-- Tombol Kirim Jawaban -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-sm text-slate-600">Pastikan seluruh <strong>10 soal</strong> sudah terjawab sebelum mengirim jawaban.</p>
+        <button onclick="submitQuiz()" id="quiz-submit-btn" class="w-full sm:w-auto bg-navy hover:bg-navy-light text-white font-bold px-8 py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-base">
+          <i class="fa-solid fa-check-double"></i> Kirim Jawaban & Lihat Pembahasan
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         HALAMAN 5: DASHBOARD REKAP NILAI GURU & PANDUAN (FAQ)
+         Penyempurnaan LK-4: Grafik analitik otomatis + FAQ Accordion
+    ========================================================== -->
+    <section id="page-dashboard" class="page-section space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Fitur Utama 4 &bull; Pemantauan Progres Kelas</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-chart-column text-navy"></i> Dashboard Rekap Nilai Guru & Panduan FAQ
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-1">
+            Pemantauan otomatis hasil evaluasi siswa SMKN 6 Takalar serta panduan penggunaan interaktif.
+          </p>
+        </div>
+        <button onclick="navigateTo('beranda')" class="self-start sm:self-center px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm flex items-center gap-2 transition">
+          <i class="fa-solid fa-arrow-left"></i> Menu Utama
+        </button>
+      </div>
+
+      <!-- Kartu Statistik Ringkas -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <span class="text-xs font-bold uppercase text-slate-500">Total Peserta Kuis</span>
+          <p id="stat-total-students" class="text-2xl sm:text-3xl font-extrabold text-navy mt-1">0</p>
+          <span class="text-xs text-slate-500">Siswa SMKN 6 Takalar</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <span class="text-xs font-bold uppercase text-slate-500">Rata-rata Skor</span>
+          <p id="stat-avg-score" class="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-1">0</p>
+          <span class="text-xs text-slate-500">Skala 0 - 100</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <span class="text-xs font-bold uppercase text-slate-500">Tingkat Ketuntasan</span>
+          <p id="stat-pass-rate" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0%</p>
+          <span class="text-xs text-slate-500">KKTP Minimal 75</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <span class="text-xs font-bold uppercase text-slate-500">Skor Tertinggi</span>
+          <p id="stat-max-score" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</p>
+          <span class="text-xs text-slate-500">Capaian Terbaik</span>
+        </div>
+      </div>
+
+      <!-- Grafik Batang Analitik Ketuntasan Kelas Otomatis (Penyempurnaan LK-4) -->
+      <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">
+              <i class="fa-solid fa-chart-bar text-navy mr-2"></i>Grafik Analitik Rata-rata Nilai & Ketuntasan per Kelas
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500">Diperbarui secara otomatis setiap kali ada siswa yang menyelesaikan kuis evaluasi.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full border border-emerald-200 self-start">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Sinkronisasi Otomatis Aktif
+          </span>
+        </div>
+        <div class="w-full h-64 sm:h-72 relative">
+          <canvas id="completionChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Tabel Rekap Nilai Siswa + Filter & Ekspor -->
+      <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="text-lg font-bold text-slate-900">
+            <i class="fa-solid fa-table text-navy mr-2"></i>Tabel Rekapitulasi Nilai Siswa
+          </h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-class-select" onchange="renderDashboard()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium bg-white focus:border-navy focus:outline-none">
+              <option value="ALL">Semua Kelas / Jurusan</option>
+              <option value="X TKJ">X TKJ</option>
+              <option value="XI TKJ">XI TKJ</option>
+              <option value="X TKRO">X TKRO</option>
+              <option value="XI TKRO">XI TKRO</option>
+              <option value="X TITL">X TITL</option>
+              <option value="XI TITL">XI TITL</option>
+            </select>
+            <button onclick="exportCSV()" class="bg-navy hover:bg-navy-light text-white font-semibold px-4 py-2 rounded-xl text-sm flex items-center gap-1.5 shadow-sm transition">
+              <i class="fa-solid fa-file-csv"></i> Unduh Rekap (CSV)
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-sm sm:text-base">
+            <thead>
+              <tr class="bg-navy text-white">
+                <th class="py-3 px-4 font-semibold">No</th>
+                <th class="py-3 px-4 font-semibold">Nama Peserta Didik</th>
+                <th class="py-3 px-4 font-semibold">Kelas / Jurusan</th>
+                <th class="py-3 px-4 font-semibold text-center">Skor</th>
+                <th class="py-3 px-4 font-semibold text-center">Status (KKTP 75)</th>
+                <th class="py-3 px-4 font-semibold">Waktu Pengerjaan</th>
+              </tr>
+            </thead>
+            <tbody id="rekap-table-body" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Panduan Bantuan (FAQ) Format Accordion Interaktif (Penyempurnaan LK-4) -->
+      <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-navy-light">Pusat Bantuan Pengguna</span>
+          <h3 class="text-lg sm:text-xl font-bold text-slate-900">
+            <i class="fa-solid fa-circle-question text-gold mr-2"></i>Panduan Bantuan & Pertanyaan Umum (FAQ)
+          </h3>
+          <p class="text-sm text-slate-600">Klik pertanyaan di bawah ini untuk membuka panduan penggunaan aplikasi.</p>
+        </div>
+
+        <div id="faq-accordion-container" class="space-y-2.5">
+          <!-- FAQ Item 1 -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-4 text-left font-bold text-slate-800 hover:bg-slate-50 transition">
+              <span>1. Bagaimana cara menggunakan Asisten AI Tanya Jawab Rumus?</span>
+              <i class="fa-solid fa-chevron-down text-navy transition-transform duration-200"></i>
+            </button>
+            <div class="accordion-content bg-slate-50/70 px-4 text-slate-700 text-sm sm:text-base">
+              <div class="py-3.5 border-t border-slate-200 leading-relaxed">
+                Buka menu <strong>Tanya AI</strong>, ketikkan soal cerita atau persamaan matematika pada kolom pesan (atau klik salah satu tombol <em>Contoh Soal Cepat</em>), lalu tekan <strong>Kirim Soal</strong>. Asisten AI akan memberikan jawaban bertahap (<em>scaffolding</em>) mulai dari konsep rumus hingga kesimpulan akhir.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Item 2 -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-4 text-left font-bold text-slate-800 hover:bg-slate-50 transition">
+              <span>2. Apakah saya perlu menginstal aplikasi Python untuk menggunakan Lab Koding?</span>
+              <i class="fa-solid fa-chevron-down text-navy transition-transform duration-200"></i>
+            </button>
+            <div class="accordion-content bg-slate-50/70 px-4 text-slate-700 text-sm sm:text-base">
+              <div class="py-3.5 border-t border-slate-200 leading-relaxed">
+                Tidak perlu. Seluruh simulasi di <strong>Lab Koding Matematika</strong> berjalan langsung di browser HP maupun laptop. Kamu cukup mengganti angka pada kotak variabel input dan menekan tombol hijau <strong>Jalankan Kode (Run)</strong> untuk melihat hasil eksekusinya.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Item 3 -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-4 text-left font-bold text-slate-800 hover:bg-slate-50 transition">
+              <span>3. Bagaimana cara nilai kuis siswa masuk ke Dashboard Rekap Guru?</span>
+              <i class="fa-solid fa-chevron-down text-navy transition-transform duration-200"></i>
+            </button>
+            <div class="accordion-content bg-slate-50/70 px-4 text-slate-700 text-sm sm:text-base">
+              <div class="py-3.5 border-t border-slate-200 leading-relaxed">
+                Saat siswa mengisi Nama dan Kelas di menu <strong>Kuis</strong> lalu menekan tombol <strong>Kirim Jawaban</strong>, sistem otomatis menghitung skor dan menyimpannya ke database lokal aplikasi. Grafik batang dan tabel rekap pada halaman <strong>Dashboard</strong> akan langsung terbarui secara otomatis.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Item 4 -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-4 text-left font-bold text-slate-800 hover:bg-slate-50 transition">
+              <span>4. Bagaimana jika koneksi internet sedang lambat saat pembelajaran di kelas?</span>
+              <i class="fa-solid fa-chevron-down text-navy transition-transform duration-200"></i>
+            </button>
+            <div class="accordion-content bg-slate-50/70 px-4 text-slate-700 text-sm sm:text-base">
+              <div class="py-3.5 border-t border-slate-200 leading-relaxed">
+                Aplikasi ini dilengkapi sistem cadangan cerdas (<em>offline fallback</em>) untuk pembahasan soal-soal inti SMK, serta fitur <strong>Lab Koding</strong> dan <strong>Kuis Evaluasi</strong> dapat dijalankan secara lokal dengan sangat ringan tanpa menghabiskan kuota data.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 mt-8">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-slate-600 text-center sm:text-left">
+      <p>
+        <strong>AI MathSolver SMKN 6 Takalar</strong> &copy; 2026 <strong>Nurwahyuni, S.Pd.</strong> &bull; Guru Matematika Fase E & F
+      </p>
+      <p class="text-navy font-semibold">
+        Program 10.000 Karya Digital Guru &bull; Dinas Pendidikan Prov. Sulawesi Selatan
+      </p>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       JAVASCRIPT LOGIC (NAVIGASI, GEMINI AI, LAB KODING, KUIS, DASHBOARD)
+  ========================================================== -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. UTILITAS TOAST & KATEX RENDERING
+    // ---------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        error: 'bg-rose-700 text-white border-rose-500',
+        info: 'bg-navy text-white border-blue-400'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        info: 'fa-circle-info'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function renderMathInElementSafe(el) {
+      if (window.renderMathInElement && el) {
+        try {
+          window.renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {
+          // Abaikan error minor parsing KaTeX
+        }
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 2. SISTEM NAVIGASI HALAMAN
+    // ---------------------------------------------------------
+    function navigateTo(pageId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(`page-${pageId}`);
+      if (target) {
+        target.classList.add('active');
+      }
+
+      // Update status tombol navigasi (desktop & mobile)
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === pageId) {
+          btn.classList.add('bg-white', 'text-navy', 'shadow-sm');
+          btn.classList.remove('text-blue-100', 'hover:bg-navy-light');
+        } else {
+          btn.classList.remove('bg-white', 'text-navy', 'shadow-sm');
+          btn.classList.add('text-blue-100', 'hover:bg-navy-light');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (pageId === 'dashboard') {
+        renderDashboard();
+      }
+    }
+
+    function scrollToMenu() {
+      const el = document.getElementById('menu-utama-grid');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ---------------------------------------------------------
+    // 3. FITUR 1: ASISTEN AI TANYA JAWAB RUMUS (GEMINI API + FALLBACK)
+    // ---------------------------------------------------------
+    function useQuickPrompt(promptText) {
+      const input = document.getElementById('ai-prompt-input');
+      input.value = promptText;
+      input.focus();
+      handleAskAI(new Event('submit'));
+    }
+
+    function clearChat() {
+      const history = document.getElementById('ai-chat-history');
+      history.innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-navy text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 shadow-sm max-w-3xl text-base leading-relaxed space-y-2">
+            <p class="font-bold text-navy text-sm">Asisten AI MathSolver SMKN 6 Takalar</p>
+            <p>Riwayat percakapan telah dibersihkan. Silakan ajukan soal matematika baru!</p>
+          </div>
+        </div>
+      `;
+      showToast('Riwayat percakapan AI dibersihkan.', 'info');
+    }
+
+    function formatAITextToHTML(rawText) {
+      // Konversi sederhana markdown bold & newline sambil menjaga blok LaTeX ($...$ / $$...$$)
+      let escaped = rawText
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong class="text-navy">$1</strong>');
+      escaped = escaped.replace(/\n/g, '<br>');
+      return escaped;
+    }
+
+    function getLocalMathFallback(question) {
+      const q = question.toLowerCase();
+      if (q.includes('kunci pas') || q.includes('spldv')) {
+        return `**Langkah 1: Pemodelan Matematika (SPLDV)**\nMisalkan:\n- $x$ = harga 1 buah kunci pas\n- $y$ = harga 1 buah obeng\n\nDari soal diperoleh dua persamaan:\n$$2x + 3y = 85.000 \\quad \\text{(Persamaan 1)}$$\n$$3x + 2y = 90.000 \\quad \\text{(Persamaan 2)}$$\n\n**Langkah 2: Metode Eliminasi (Menyamakan koefisien $y$)**\nKalikan Persamaan 1 dengan $2$ dan Persamaan 2 dengan $3$:\n$$4x + 6y = 170.000$$\n$$9x + 6y = 270.000$$\nKurangkan kedua persamaan tersebut:\n$$-5x = -100.000 \\implies x = \\frac{-100.000}{-5} = 20.000$$\n\n**Langkah 3: Metode Substitusi**\nSubstitusikan $x = 20.000$ ke Persamaan 1:\n$$2(20.000) + 3y = 85.000$$\n$$40.000 + 3y = 85.000 \\implies 3y = 45.000 \\implies y = 15.000$$\n\n**Kesimpulan:**\nHarga 1 kunci pas adalah **Rp20.000** dan harga 1 obeng adalah **Rp15.000**.`;
+      }
+      if (q.includes('silinder') || q.includes('tabung') || q.includes('piston')) {
+        return `**Langkah 1: Identifikasi Diketahui**\n- Jari-jari silinder ($r$) = $3,5\\text{ cm}$\n- Tinggi langkah piston ($t$) = $6\\text{ cm}$\n- Nilai $\\pi \\approx \\frac{22}{7}$\n\n**Langkah 2: Rumus Volume Silinder (Tabung)**\n$$V = \\pi \\times r^2 \\times t$$\n\n**Langkah 3: Perhitungan Bertahap**\n$$V = \\frac{22}{7} \\times (3,5)^2 \\times 6$$\n$$V = \\frac{22}{7} \\times 12,25 \\times 6$$\n$$V = 22 \\times 1,75 \\times 6 = 231\\text{ cm}^3$$\n\n**Kesimpulan:**\nVolume langkah silinder mesin tersebut adalah **$231\\text{ cm}^3$ (231 cc)**.`;
+      }
+      if (q.includes('wifi') || q.includes('mean') || q.includes('median') || q.includes('statistika')) {
+        return `**Langkah 1: Urutkan Data Kecepatan Jaringan (Mbps)**\nData awal: $45, 50, 40, 60, 55$\nData terurut dari terkecil: $40, 45, 50, 55, 60$ (banyak data $n = 5$)\n\n**Langkah 2: Menghitung Rata-rata (Mean)**\n$$\\bar{x} = \\frac{40 + 45 + 50 + 55 + 60}{5} = \\frac{250}{5} = 50\\text{ Mbps}$$\n\n**Langkah 3: Menentukan Nilai Tengah (Median)**\nKarena jumlah data ganjil ($n = 5$), median berada pada data ke-$\\frac{5+1}{2} = 3$, yaitu **$50\\text{ Mbps}$**.\n\n**Kesimpulan:**\nRata-rata kecepatan unduh adalah **$50\\text{ Mbps}$** dan mediannya adalah **$50\\text{ Mbps}$**.`;
+      }
+      return `**Panduan Penyelesaian Bertahap (Scaffolding):**\n\n**Langkah 1: Pahami Soal**\nTuliskan kembali besaran yang diketahui dan variabel yang ditanyakan dari soal: *"${question}"*.\n\n**Langkah 2: Tentukan Rumus yang Relevan**\n- Jika berkaitan dengan dua variabel yang tidak diketahui, gunakan **SPLDV** ($ax + by = c$).\n- Jika berkaitan dengan bangun ruang kejuruan, gunakan rumus luas alas $\\times$ tinggi ($V = \\pi r^2 t$).\n- Jika berkaitan dengan rata-rata data, gunakan $\\bar{x} = \\frac{\\sum x_i}{n}$.\n\n**Langkah 3: Cek Ulang Hasil**\nPastikan satuan akhir sesuai dengan konteks kejuruan SMK. Silakan tuliskan angka spesifik jika ingin dihitung langkah demi langkah!`;
+    }
+
+    async function callGeminiWithRetry(userPrompt) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const systemInstruction = `Kamu adalah Asisten AI MathSolver SMKN 6 Takalar yang dirancang oleh Ibu Nurwahyuni, S.Pd. (Guru Matematika SMK).
+Tugasmu: Membantu siswa SMK (jurusan TKJ, TKRO, TITL) menyelesaikan soal matematika secara langkah demi langkah (scaffolding), komunikatif, ringkas, dan edukatif.
+Aturan Format:
+1. Gunakan struktur bertahap: **Langkah 1**, **Langkah 2**, **Langkah 3**, dan **Kesimpulan**.
+2. Selalu bungkus ekspresi matematika menggunakan format LaTeX: $...$ untuk rumus sebaris dan $$...$$ untuk rumus terpisah agar tampil rapi di KaTeX.
+3. Berikan penjelasan singkat dan mudah dipahami remaja usia 15-18 tahun.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let i = 0; i <= delays.length; i++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+          throw new Error('Empty response');
+        } catch (err) {
+          if (i < delays.length) {
+            await new Promise(r => setTimeout(r, delays[i]));
+          } else {
+            // Fallback offline cerdas jika API key kosong / offline
+            return getLocalMathFallback(userPrompt);
+          }
+        }
+      }
+    }
+
+    async function handleAskAI(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-prompt-input');
+      const submitBtn = document.getElementById('ai-submit-btn');
+      const chatHistory = document.getElementById('ai-chat-history');
+      const question = input.value.trim();
+      if (!question) return;
+
+      // Render bubble siswa
+      const userBubble = document.createElement('div');
+      userBubble.className = 'flex items-start justify-end gap-3';
+      userBubble.innerHTML = `
+        <div class="bg-navy text-white rounded-2xl rounded-tr-none p-4 shadow-sm max-w-2xl text-base leading-relaxed">
+          <p class="font-bold text-amber-300 text-xs mb-1">Pertanyaan Siswa</p>
+          <p>${question.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 font-bold mt-0.5">
+          <i class="fa-solid fa-user"></i>
+        </div>
+      `;
+      chatHistory.appendChild(userBubble);
+      input.value = '';
+      chatHistory.scrollTop = chatHistory.scrollHeight;
+
+      // Loading indicator
+      const loadingId = 'ai-loading-' + Date.now();
+      const loadingBubble = document.createElement('div');
+      loadingBubble.id = loadingId;
+      loadingBubble.className = 'flex items-start gap-3';
+      loadingBubble.innerHTML = `
+        <div class="w-10 h-10 rounded-xl bg-navy text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 shadow-sm text-sm text-slate-600 flex items-center gap-2">
+          <i class="fa-solid fa-circle-notch fa-spin text-navy"></i>
+          <span>AI sedang menyusun langkah penyelesaian matematika...</span>
+        </div>
+      `;
+      chatHistory.appendChild(loadingBubble);
+      chatHistory.scrollTop = chatHistory.scrollHeight;
+
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-60');
+
+      const aiResponse = await callGeminiWithRetry(question);
+
+      const loaderEl = document.getElementById(loadingId);
+      if (loaderEl) loaderEl.remove();
+
+      const aiBubble = document.createElement('div');
+      aiBubble.className = 'flex items-start gap-3';
+      aiBubble.innerHTML = `
+        <div class="w-10 h-10 rounded-xl bg-navy text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 shadow-sm max-w-3xl text-base leading-relaxed space-y-1.5">
+          <p class="font-bold text-navy text-xs uppercase tracking-wider">Penjelasan Bertahap AI MathSolver</p>
+          <div class="math-render-target">${formatAITextToHTML(aiResponse)}</div>
+        </div>
+      `;
+      chatHistory.appendChild(aiBubble);
+      renderMathInElementSafe(aiBubble);
+      chatHistory.scrollTop = chatHistory.scrollHeight;
+
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('opacity-60');
+    }
+
+    // ---------------------------------------------------------
+    // 4. FITUR 2: LAB KODING MATEMATIKA (4 MODUL SIMULASI PYTHON)
+    // ---------------------------------------------------------
+    const labModules = [
+      {
+        title: 'Volume Silinder & Blok Mesin',
+        subtitle: 'Konteks Teknik Kendaraan Ringan Otomotif (TKRO)',
+        filename: 'volume_silinder_tkro.py',
+        concept: 'Rumus volume tabung V = π × r² × t digunakan mekanik TKRO untuk menghitung kapasitas ruang bakar (cc) mesin berdasarkan jari-jari piston (r) dan panjang langkah (t).',
+        inputs: [
+          { id: 'r', label: 'Jari-jari Silinder r (cm)', value: 3.5, step: '0.1' },
+          { id: 't', label: 'Tinggi Langkah Piston t (cm)', value: 6.0, step: '0.1' },
+          { id: 'silinder', label: 'Jumlah Silinder Mesin', value: 1, step: '1' }
+        ],
+        generateCode: (v) => `# Program Python: Kalkulator Kapasitas Mesin (TKRO)
+import math
+
+# Ubah angka di sini melalui kotak variabel:
+r = ${v.r}          # Jari-jari silinder (cm)
+t = ${v.t}          # Tinggi langkah piston (cm)
+jumlah_silinder = ${v.silinder}
+
+# Menghitung volume 1 silinder: V = pi * r^2 * t
+volume_satu = math.pi * (r ** 2) * t
+total_cc = volume_satu * jumlah_silinder
+
+print(f"Volume 1 Silinder : {volume_satu:.2f} cm3")
+print(f"Total Kapasitas   : {total_cc:.2f} cc")`,
+        execute: (v) => {
+          const r = parseFloat(v.r) || 0;
+          const t = parseFloat(v.t) || 0;
+          const n = parseInt(v.silinder) || 1;
+          const vol1 = Math.PI * r * r * t;
+          const total = vol1 * n;
+          return `>>> Menjalankan volume_silinder_tkro.py ...\nVolume 1 Silinder : ${vol1.toFixed(2)} cm³\nTotal Kapasitas   : ${total.toFixed(2)} cc (${n} Silinder)`;
+        }
+      },
+      {
+        title: 'Penghitung SPLDV Otomatis',
+        subtitle: 'Sistem Persamaan Linear Dua Variabel (Fase E)',
+        filename: 'penyelesaian_spldv.py',
+        concept: 'Menggunakan metode determinan (Aturan Cramer) untuk menyelesaikan sistem persamaan a₁x + b₁y = c₁ dan a₂x + b₂y = c₂ secara cepat dan akurat.',
+        inputs: [
+          { id: 'a1', label: 'Persamaan 1: Koefisien a₁ (x)', value: 2, step: '1' },
+          { id: 'b1', label: 'Persamaan 1: Koefisien b₁ (y)', value: 3, step: '1' },
+          { id: 'c1', label: 'Persamaan 1: Konstanta c₁', value: 85000, step: '1000' },
+          { id: 'a2', label: 'Persamaan 2: Koefisien a₂ (x)', value: 3, step: '1' },
+          { id: 'b2', label: 'Persamaan 2: Koefisien b₂ (y)', value: 2, step: '1' },
+          { id: 'c2', label: 'Persamaan 2: Konstanta c₂', value: 90000, step: '1000' }
+        ],
+        generateCode: (v) => `# Program Python: Penyelesaian SPLDV
+# Bentuk: a1*x + b1*y = c1 dan a2*x + b2*y = c2
+
+# Ubah angka di sini melalui kotak variabel:
+a1, b1, c1 = ${v.a1}, ${v.b1}, ${v.c1}
+a2, b2, c2 = ${v.a2}, ${v.b2}, ${v.c2}
+
+# Menghitung Determinan Utama (D)
+D = (a1 * b2) - (a2 * b1)
+
+if D != 0:
+    x = ((c1 * b2) - (c2 * b1)) / D
+    y = ((a1 * c2) - (a2 * c1)) / D
+    print(f"Nilai x = {x:,.2f}")
+    print(f"Nilai y = {y:,.2f}")
+else:
+    print("Sistem tidak memiliki solusi tunggal (D = 0)")`,
+        execute: (v) => {
+          const a1 = parseFloat(v.a1) || 0, b1 = parseFloat(v.b1) || 0, c1 = parseFloat(v.c1) || 0;
+          const a2 = parseFloat(v.a2) || 0, b2 = parseFloat(v.b2) || 0, c2 = parseFloat(v.c2) || 0;
+          const D = (a1 * b2) - (a2 * b1);
+          if (D === 0) {
+            return `>>> Menjalankan penyelesaian_spldv.py ...\nHasil: Determinan D = 0 (Garis sejajar atau berimpit, tidak ada solusi tunggal).`;
+          }
+          const x = ((c1 * b2) - (c2 * b1)) / D;
+          const y = ((a1 * c2) - (a2 * c1)) / D;
+          return `>>> Menjalankan penyelesaian_spldv.py ...\nDeterminan (D) : ${D}\nNilai x        : ${x.toLocaleString('id-ID')}\nNilai y        : ${y.toLocaleString('id-ID')}`;
+        }
+      },
+      {
+        title: 'Statistika Data Jaringan',
+        subtitle: 'Konteks Teknik Komputer & Jaringan (TKJ)',
+        filename: 'statistika_jaringan_tkj.py',
+        concept: 'Dalam administrasi jaringan TKJ, ukuran pemusatan data (Mean, Median, dan Jangkauan/Range) dipakai untuk menganalisis kestabilan kecepatan bandwidth (Mbps).',
+        inputs: [
+          { id: 'd1', label: 'Hari 1: Kecepatan Unduh (Mbps)', value: 45, step: '1' },
+          { id: 'd2', label: 'Hari 2: Kecepatan Unduh (Mbps)', value: 50, step: '1' },
+          { id: 'd3', label: 'Hari 3: Kecepatan Unduh (Mbps)', value: 40, step: '1' },
+          { id: 'd4', label: 'Hari 4: Kecepatan Unduh (Mbps)', value: 60, step: '1' },
+          { id: 'd5', label: 'Hari 5: Kecepatan Unduh (Mbps)', value: 55, step: '1' }
+        ],
+        generateCode: (v) => `# Program Python: Analisis Statistika Bandwidth (TKJ)
+import statistics
+
+# Ubah angka di sini melalui kotak variabel:
+data_mbps = [${v.d1}, ${v.d2}, ${v.d3}, ${v.d4}, ${v.d5}]
+
+mean_val = statistics.mean(data_mbps)
+median_val = statistics.median(data_mbps)
+jangkauan = max(data_mbps) - min(data_mbps)
+
+print("Data Terurut :", sorted(data_mbps))
+print(f"Rata-rata (Mean) : {mean_val:.2f} Mbps")
+print(f"Nilai Tengah     : {median_val:.2f} Mbps")
+print(f"Jangkauan (Range): {jangkauan} Mbps")`,
+        execute: (v) => {
+          const arr = [
+            parseFloat(v.d1) || 0,
+            parseFloat(v.d2) || 0,
+            parseFloat(v.d3) || 0,
+            parseFloat(v.d4) || 0,
+            parseFloat(v.d5) || 0
+          ];
+          const sorted = [...arr].sort((a, b) => a - b);
+          const mean = arr.reduce((s, x) => s + x, 0) / arr.length;
+          const median = sorted[2];
+          const range = sorted[4] - sorted[0];
+          return `>>> Menjalankan statistika_jaringan_tkj.py ...\nData Terurut     : [${sorted.join(', ')}]\nRata-rata (Mean) : ${mean.toFixed(2)} Mbps\nMedian           : ${median.toFixed(2)} Mbps\nJangkauan (Range): ${range} Mbps`;
+        }
+      },
+      {
+        title: 'Daya & Hambatan Listrik',
+        subtitle: 'Konteks Teknik Instalasi Tenaga Listrik (TITL)',
+        filename: 'kalkulator_daya_titl.py',
+        concept: 'Menerapkan Hukum Ohm (R = V / I) dan persamaan Daya Listrik (P = V × I) untuk merencanakan kapasitas MCB instalasi listrik gedung.',
+        inputs: [
+          { id: 'v_teg', label: 'Tegangan Listrik V (Volt)', value: 220, step: '1' },
+          { id: 'i_arus', label: 'Kuat Arus Listrik I (Ampere)', value: 4, step: '0.5' }
+        ],
+        generateCode: (v) => `# Program Python: Perhitungan Daya & Hambatan (TITL)
+
+# Ubah angka di sini melalui kotak variabel:
+V = ${v.v_teg}   # Tegangan listrik (Volt)
+I = ${v.i_arus}     # Kuat arus listrik (Ampere)
+
+# Rumus Daya (P = V * I) dan Hambatan (R = V / I)
+daya_watt = V * I
+hambatan_ohm = V / I if I != 0 else 0
+
+print(f"Daya Listrik (P)     : {daya_watt:.2f} Watt")
+print(f"Hambatan Rangkaian(R): {hambatan_ohm:.2f} Ohm")`,
+        execute: (v) => {
+          const V = parseFloat(v.v_teg) || 0;
+          const I = parseFloat(v.i_arus) || 0;
+          const P = V * I;
+          const R = I !== 0 ? (V / I) : 0;
+          return `>>> Menjalankan kalkulator_daya_titl.py ...\nDaya Listrik (P)      : ${P.toFixed(2)} Watt\nHambatan Rangkaian (R): ${R.toFixed(2)} Ohm`;
+        }
+      }
+    ];
+
+    let currentLabIndex = 0;
+
+    function getCurrentLabValues() {
+      const mod = labModules[currentLabIndex];
+      const vals = {};
+      mod.inputs.forEach(inp => {
+        const el = document.getElementById(`lab-inp-${inp.id}`);
+        vals[inp.id] = el ? el.value : inp.value;
+      });
+      return vals;
+    }
+
+    function selectLabModule(index) {
+      currentLabIndex = index;
+      const mod = labModules[index];
+
+      // Update gaya tab
+      document.querySelectorAll('.lab-tab').forEach((tab, idx) => {
+        if (idx === index) {
+          tab.className = 'lab-tab p-3.5 rounded-xl border-2 border-navy bg-navy text-white font-bold text-sm text-left shadow-sm transition';
+          tab.querySelector('span').className = 'block text-xs opacity-80';
+        } else {
+          tab.className = 'lab-tab p-3.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-navy font-bold text-sm text-left transition';
+          tab.querySelector('span').className = 'block text-xs text-slate-500';
+        }
+      });
+
+      document.getElementById('lab-module-title').textContent = mod.title;
+      document.getElementById('lab-module-subtitle').textContent = mod.subtitle;
+      document.getElementById('lab-filename').textContent = mod.filename;
+      document.getElementById('lab-concept-note').textContent = mod.concept;
+
+      // Render input fields
+      const inputsContainer = document.getElementById('lab-inputs-container');
+      inputsContainer.innerHTML = mod.inputs.map(inp => `
+        <div>
+          <label for="lab-inp-${inp.id}" class="block text-sm font-semibold text-slate-700 mb-1">${inp.label}</label>
+          <input type="number" id="lab-inp-${inp.id}" value="${inp.value}" step="${inp.step}" oninput="updateLabCodePreview()" class="w-full rounded-xl border-2 border-slate-300 focus:border-navy focus:outline-none px-3.5 py-2.5 text-base font-mono font-semibold">
+        </div>
+      `).join('');
+
+      updateLabCodePreview();
+      runLabCode(false);
+    }
+
+    function updateLabCodePreview() {
+      const mod = labModules[currentLabIndex];
+      const vals = getCurrentLabValues();
+      document.getElementById('lab-code-display').textContent = mod.generateCode(vals);
+    }
+
+    function runLabCode(notify = true) {
+      const mod = labModules[currentLabIndex];
+      const vals = getCurrentLabValues();
+      updateLabCodePreview();
+      const output = mod.execute(vals);
+      document.getElementById('lab-output-console').textContent = output;
+      if (notify) {
+        showToast('Kode Python berhasil dijalankan!', 'success');
+      }
+    }
+
+    function copyPythonCode() {
+      const codeText = document.getElementById('lab-code-display').textContent;
+      const tempArea = document.createElement('textarea');
+      tempArea.value = codeText;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
+      showToast('Kode Python disalin ke clipboard!', 'info');
+    }
+
+    // ---------------------------------------------------------
+    // 5. FITUR 3: KUIS EVALUASI INTERAKTIF (10 SOAL KEJURUAN)
+    // ---------------------------------------------------------
+    const quizQuestions = [
+      {
+        q: 'Diketahui sistem persamaan $2x + y = 11$ dan $x - y = 1$. Nilai dari $x + 2y$ adalah ...',
+        options: ['10', '11', '12', '14'],
+        answer: 0,
+        explanation: 'Jumlahkan kedua persamaan: $(2x + y) + (x - y) = 12 \\implies 3x = 12 \\implies x = 4$. Substitusi ke $x - y = 1 \\implies y = 3$. Maka $x + 2y = 4 + 2(3) = 10$.'
+      },
+      {
+        q: 'Sebuah silinder mesin kendaraan memiliki jari-jari $r = 7\\text{ cm}$ dan tinggi langkah $t = 10\\text{ cm}$ ($\\pi = \\frac{22}{7}$). Volume silinder tersebut adalah ...',
+        options: ['$1.540\\text{ cm}^3$', '$770\\text{ cm}^3$', '$440\\text{ cm}^3$', '$220\\text{ cm}^3$'],
+        answer: 0,
+        explanation: '$V = \\pi r^2 t = \\frac{22}{7} \\times 7^2 \\times 10 = 22 \\times 7 \\times 10 = 1.540\\text{ cm}^3$.'
+      },
+      {
+        q: 'Data kecepatan akses internet (Mbps) di Lab TKJ selama 5 hari adalah $30, 40, 50, 40, 60$. Modus dan median dari data tersebut berturut-turut adalah ...',
+        options: ['40 dan 40', '40 dan 50', '50 dan 40', '44 dan 40'],
+        answer: 0,
+        explanation: 'Data terurut: $30, 40, 40, 50, 60$. Nilai yang paling sering muncul (Modus) = $40$, dan nilai tengah data ke-3 (Median) = $40$.'
+      },
+      {
+        q: 'Dalam instalasi listrik TITL, sebuah beban bekerja pada tegangan $V = 220\\text{ Volt}$ dan arus $I = 5\\text{ Ampere}$. Besar daya listrik ($P = V \\times I$) adalah ...',
+        options: ['44 Watt', '225 Watt', '1.100 Watt', '2.200 Watt'],
+        answer: 2,
+        explanation: 'Daya listrik $P = V \\times I = 220\\text{ V} \\times 5\\text{ A} = 1.100\\text{ Watt}$.'
+      },
+      {
+        q: 'Bentuk sederhana dari bilangan berpangkat $\\frac{2^5 \\times 2^3}{2^4}$ adalah ...',
+        options: ['$2^2 = 4$', '$2^4 = 16$', '$2^8 = 256$', '$2^{12} = 4096$'],
+        answer: 1,
+        explanation: 'Gunakan sifat eksponen: $2^{5 + 3 - 4} = 2^4 = 16$.'
+      },
+      {
+        q: 'Harga 3 kabel LAN dan 2 konektor RJ45 adalah Rp34.000, sedangkan harga 2 kabel LAN dan 2 konektor RJ45 adalah Rp24.000. Harga 1 kabel LAN adalah ...',
+        options: ['Rp8.000', 'Rp10.000', 'Rp12.000', 'Rp14.000'],
+        answer: 1,
+        explanation: 'Kurangkan kedua persamaan: $(3x + 2y) - (2x + 2y) = 34.000 - 24.000 \\implies x = 10.000$. Jadi harga 1 kabel LAN adalah Rp10.000.'
+      },
+      {
+        q: 'Barisan produksi suku cadang bengkel mengikuti pola aritmetika $5, 9, 13, 17, \\dots$. Jumlah produksi pada hari ke-10 ($U_{10}$) adalah ...',
+        options: ['37', '41', '45', '49'],
+        answer: 1,
+        explanation: 'Suku pertama $a = 5$, beda $b = 4$. Maka $U_{10} = a + 9b = 5 + 9(4) = 5 + 36 = 41$.'
+      },
+      {
+        q: 'Nilai rata-rata ulangan matematika 4 siswa adalah 80. Jika nilai 1 siswa susulan digabungkan, rata-ratanya menjadi 82. Nilai siswa susulan tersebut adalah ...',
+        options: ['84', '86', '88', '90'],
+        answer: 3,
+        explanation: 'Total nilai 5 siswa $= 5 \\times 82 = 410$. Total nilai 4 siswa $= 4 \\times 80 = 320$. Nilai susulan $= 410 - 320 = 90$.'
+      },
+      {
+        q: 'Dalam pemrograman Python untuk menghitung luas segitiga, ekspresi kode yang paling tepat adalah ...',
+        options: ['luas = 0.5 * alas * tinggi', 'luas = alas + tinggi / 2', 'luas = alas ^ tinggi', 'luas = 2 * alas * tinggi'],
+        answer: 0,
+        explanation: 'Dalam sintaks Python, perkalian menggunakan tanda bintang (*) sehingga $L = \\frac{1}{2} \\times a \\times t$ ditulis `0.5 * alas * tinggi`.'
+      },
+      {
+        q: 'Sebuah tangga bersandar pada dinding bengkel membentuk sudut $60^\\circ$ dengan lantai. Jika panjang tangga $4\\text{ meter}$, jarak kaki tangga ke dinding adalah ... ($\\cos 60^\\circ = \\frac{1}{2}$)',
+        options: ['2 meter', '$2\\sqrt{2}$ meter', '$2\\sqrt{3}$ meter', '4 meter'],
+        answer: 0,
+        explanation: '$\\cos 60^\\circ = \\frac{\\text{samping}}{\\text{miring}} \\implies \\frac{1}{2} = \\frac{x}{4} \\implies x = 2\\text{ meter}$.'
+      }
+    ];
+
+    function renderQuizQuestions() {
+      const container = document.getElementById('quiz-questions-container');
+      container.innerHTML = quizQuestions.map((item, idx) => `
+        <div id="quiz-card-${idx}" class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-start gap-3">
+            <span class="w-8 h-8 rounded-lg bg-navy text-white font-bold flex items-center justify-center shrink-0 text-sm">${idx + 1}</span>
+            <p class="font-semibold text-slate-900 text-base leading-relaxed pt-0.5">${item.q}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-11">
+            ${item.options.map((opt, optIdx) => `
+              <label class="flex items-center gap-3 p-3 rounded-xl border-2 border-slate-200 hover:border-navy-light cursor-pointer transition bg-slate-50/40">
+                <input type="radio" name="quiz-q-${idx}" value="${optIdx}" class="w-4 h-4 text-navy focus:ring-navy">
+                <span class="text-base text-slate-800 font-medium">${String.fromCharCode(65 + optIdx)}. ${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div id="quiz-exp-${idx}" class="hidden ml-0 sm:ml-11 p-3.5 rounded-xl text-sm leading-relaxed border"></div>
+        </div>
+      `).join('');
+
+      renderMathInElementSafe(container);
+    }
+
+    function submitQuiz() {
+      const nameInput = document.getElementById('quiz-student-name').value.trim();
+      const classInput = document.getElementById('quiz-student-class').value;
+
+      if (!nameInput) {
+        showToast('Silakan isi Nama Lengkap Siswa terlebih dahulu!', 'error');
+        document.getElementById('quiz-student-name').focus();
+        return;
+      }
+
+      let correctCount = 0;
+      let unanswered = 0;
+
+      quizQuestions.forEach((item, idx) => {
+        const selected = document.querySelector(`input[name="quiz-q-${idx}"]:checked`);
+        if (!selected) {
+          unanswered++;
+        } else if (parseInt(selected.value) === item.answer) {
+          correctCount++;
+        }
+      });
+
+      if (unanswered > 0) {
+        showToast(`Masih ada ${unanswered} soal yang belum dijawab!`, 'error');
+        return;
+      }
+
+      const score = correctCount * 10;
+
+      // Tampilkan pembahasan per soal
+      quizQuestions.forEach((item, idx) => {
+        const selected = parseInt(document.querySelector(`input[name="quiz-q-${idx}"]:checked`).value);
+        const expEl = document.getElementById(`quiz-exp-${idx}`);
+        const isCorrect = selected === item.answer;
+
+        expEl.classList.remove('hidden');
+        if (isCorrect) {
+          expEl.className = 'ml-0 sm:ml-11 p-3.5 rounded-xl text-sm leading-relaxed border bg-emerald-50 border-emerald-200 text-emerald-900';
+          expEl.innerHTML = `<p class="font-bold mb-1"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Jawaban Benar!</p><p>${item.explanation}</p>`;
+        } else {
+          expEl.className = 'ml-0 sm:ml-11 p-3.5 rounded-xl text-sm leading-relaxed border bg-rose-50 border-rose-200 text-rose-900';
+          expEl.innerHTML = `<p class="font-bold mb-1"><i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i>Kurang Tepat (Kunci: ${String.fromCharCode(65 + item.answer)})</p><p>${item.explanation}</p>`;
+        }
+        renderMathInElementSafe(expEl);
+      });
+
+      // Simpan ke data rekap nilai Dashboard Guru
+      const now = new Date();
+      const timeStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+      studentRecords.unshift({
+        name: nameInput,
+        className: classInput,
+        score: score,
+        timestamp: timeStr
+      });
+      saveRecordsToStorage();
+
+      // Tampilkan banner hasil
+      const banner = document.getElementById('quiz-result-banner');
+      banner.classList.remove('hidden');
+      document.getElementById('quiz-result-title').textContent = `Hasil ${nameInput} (${classInput}): Skor ${score} / 100`;
+      document.getElementById('quiz-result-desc').textContent = score >= 75
+        ? 'Luar biasa! Kamu dinyatakan TUNTAS (KKTP ≥ 75). Data otomatis masuk ke Dashboard Rekap Nilai Guru.'
+        : 'Tetap semangat belajar! Gunakan Asisten AI untuk mengulang materi yang belum dipahami.';
+
+      banner.scrollIntoView({ behavior: 'smooth' });
+      showToast(`Kuis selesai! Skor ${score} berhasil disimpan ke Dashboard.`, 'success');
+    }
+
+    function resetQuiz() {
+      document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+      quizQuestions.forEach((_, idx) => {
+        const expEl = document.getElementById(`quiz-exp-${idx}`);
+        expEl.classList.add('hidden');
+      });
+      document.getElementById('quiz-result-banner').classList.add('hidden');
+      showToast('Kuis direset, silakan kerjakan kembali.', 'info');
+    }
+
+    // ---------------------------------------------------------
+    // 6. FITUR 4: DASHBOARD REKAP NILAI GURU & GRAFIK OTOMATIS
+    // ---------------------------------------------------------
+    const STORAGE_KEY = 'aimathsolver_smkn6takalar_records_v1';
+
+    const defaultRecords = [
+      { name: 'Andi Muhammad Fahri', className: 'X TKJ', score: 90, timestamp: '19 Nov 2026 09:45' },
+      { name: 'Nurul Hikmah', className: 'XI TKRO', score: 85, timestamp: '19 Nov 2026 10:12' },
+      { name: 'Ahmad Fauzan', className: 'X TITL', score: 80, timestamp: '19 Nov 2026 10:30' },
+      { name: 'Siti Rahmawati', className: 'X TKJ', score: 95, timestamp: '20 Nov 2026 08:20' },
+      { name: 'Muh. Syahrul Ramadhan', className: 'XI TKRO', score: 70, timestamp: '20 Nov 2026 08:55' },
+      { name: 'Aulia Putri Ramadhani', className: 'XI TKJ', score: 90, timestamp: '20 Nov 2026 09:15' },
+      { name: 'Riswandi Pratama', className: 'X TKRO', score: 80, timestamp: '21 Nov 2026 10:05' },
+      { name: 'Nur Azizah', className: 'XI TITL', score: 85, timestamp: '21 Nov 2026 11:10' }
+    ];
+
+    let studentRecords = [];
+    let completionChartInstance = null;
+
+    function loadRecordsFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          studentRecords = JSON.parse(saved);
+        } else {
+          studentRecords = [...defaultRecords];
+          saveRecordsToStorage();
+        }
+      } catch (e) {
+        studentRecords = [...defaultRecords];
+      }
+    }
+
+    function saveRecordsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(studentRecords));
+      } catch (e) {
+        // Abaikan jika storage penuh
+      }
+    }
+
+    function renderDashboard() {
+      const filterClass = document.getElementById('filter-class-select').value;
+      const filtered = filterClass === 'ALL'
+        ? studentRecords
+        : studentRecords.filter(r => r.className === filterClass);
+
+      // Hitung statistik
+      const total = filtered.length;
+      const avg = total ? (filtered.reduce((s, r) => s + r.score, 0) / total).toFixed(1) : 0;
+      const passed = filtered.filter(r => r.score >= 75).length;
+      const passRate = total ? Math.round((passed / total) * 100) : 0;
+      const maxScore = total ? Math.max(...filtered.map(r => r.score)) : 0;
+
+      document.getElementById('stat-total-students').textContent = total;
+      document.getElementById('stat-avg-score').textContent = avg;
+      document.getElementById('stat-pass-rate').textContent = passRate + '%';
+      document.getElementById('stat-max-score').textContent = maxScore;
+
+      // Render tabel rekap
+      const tbody = document.getElementById('rekap-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">Belum ada data nilai untuk kelas yang dipilih.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map((rec, idx) => {
+          const isTuntas = rec.score >= 75;
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium text-slate-600">${idx + 1}</td>
+              <td class="py-3 px-4 font-bold text-slate-900">${rec.name.replace(/</g, '&lt;')}</td>
+              <td class="py-3 px-4"><span class="bg-navy-50 text-navy font-semibold px-2.5 py-1 rounded-lg text-xs">${rec.className}</span></td>
+              <td class="py-3 px-4 text-center font-extrabold text-base ${isTuntas ? 'text-navy' : 'text-rose-600'}">${rec.score}</td>
+              <td class="py-3 px-4 text-center">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isTuntas ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                  ${isTuntas ? 'Tuntas' : 'Perlu Bimbingan'}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-xs sm:text-sm text-slate-500">${rec.timestamp}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderCompletionChart();
+    }
+
+    function renderCompletionChart() {
+      const ctx = document.getElementById('completionChart');
+      if (!ctx || !window.Chart) return;
+
+      const classes = ['X TKJ', 'XI TKJ', 'X TKRO', 'XI TKRO', 'X TITL', 'XI TITL'];
+      const avgScores = classes.map(cls => {
+        const list = studentRecords.filter(r => r.className === cls);
+        return list.length ? Number((list.reduce((s, r) => s + r.score, 0) / list.length).toFixed(1)) : 0;
+      });
+      const passRates = classes.map(cls => {
+        const list = studentRecords.filter(r => r.className === cls);
+        if (!list.length) return 0;
+        const pass = list.filter(r => r.score >= 75).length;
+        return Math.round((pass / list.length) * 100);
+      });
+
+      if (completionChartInstance) {
+        completionChartInstance.destroy();
+      }
+
+      completionChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: classes,
+          datasets: [
+            {
+              label: 'Rata-rata Nilai Kelas (0-100)',
+              data: avgScores,
+              backgroundColor: '#1F4E79',
+              borderRadius: 8
+            },
+            {
+              label: 'Persentase Ketuntasan (%)',
+              data: passRates,
+              backgroundColor: '#F59E0B',
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { font: { family: 'Inter', size: 12 } }
+            },
+            x: {
+              ticks: { font: { family: 'Inter', weight: 'bold', size: 12 } }
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { family: 'Inter', weight: '600', size: 13 } }
+            }
+          }
+        }
+      });
+    }
+
+    function exportCSV() {
+      const headers = ['No', 'Nama Siswa', 'Kelas', 'Skor', 'Status', 'Waktu'];
+      const rows = studentRecords.map((r, i) => [
+        i + 1,
+        `"${r.name}"`,
+        `"${r.className}"`,
+        r.score,
+        r.score >= 75 ? 'Tuntas' : 'Perlu Bimbingan',
+        `"${r.timestamp}"`
+      ]);
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'Rekap_Nilai_AI_MathSolver_SMKN6Takalar.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('File CSV Rekap Nilai berhasil diunduh!', 'success');
+    }
+
+    // ---------------------------------------------------------
+    // 7. ACCORDION FAQ INTERAKTIF
+    // ---------------------------------------------------------
+    function toggleAccordion(btn) {
+      const content = btn.nextElementSibling;
+      const icon = btn.querySelector('i');
+      const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
+
+      // Tutup semua item lain agar rapi
+      document.querySelectorAll('.accordion-content').forEach(el => {
+        el.style.maxHeight = '0px';
+      });
+      document.querySelectorAll('#faq-accordion-container button i').forEach(ic => {
+        ic.classList.remove('rotate-180');
+      });
+
+      if (!isOpen) {
+        content.style.maxHeight = content.scrollHeight + 'px';
+        icon.classList.add('rotate-180');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 8. INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadRecordsFromStorage();
+      selectLabModule(0);
+      renderQuizQuestions();
+      renderDashboard();
+      renderMathInElementSafe(document.body);
+    });
+  </script>
+</body>
+</html>
